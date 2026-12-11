@@ -5,7 +5,7 @@ A minimal, self-contained example of verifying a [Circom](https://docs.circom.io
 Stellar testnet, with the proof made in the browser and the transaction signed by
 [Freighter](https://freighter.app).
 
-It is extracted from [ZKross](../../README.md), which verifies Groth16 proofs on Soroban
+It is extracted from [ZKross](https://github.com/enzoblain/ZKross), which verifies Groth16 proofs on Soroban
 for a private USDC bridge. **Testnet only**: the keys come from a single-party setup, so
 whoever ran it could forge proofs.
 
@@ -58,6 +58,7 @@ src/scval.mjs               Encoded values -> Soroban contract arguments for ste
 web/                        The browser page (Vite)
 contract/                   The Soroban contract, its tests and their fixtures
 test/                       Encoder tests (node --test)
+.github/workflows/ci.yml    CI: setup, encoder tests, page build, contract lint, tests and WASM build
 ```
 
 The keys are not committed: `npm run setup` makes new ones in `build/` on every run, and
@@ -74,9 +75,11 @@ you deploy your own contract with them. `contract/fixtures/` keeps one key and o
 | [Circom](https://docs.circom.io/getting-started/installation/) | 2.2.3 | `npm run setup` (`cargo install --locked --git https://github.com/iden3/circom --tag v2.2.3 circom`) |
 | [Freighter](https://freighter.app) | any, set to **Testnet** | signing `record` from the page |
 
-All commands below run from this folder.
+All commands below run from the repository root.
 
 ```sh
+git clone https://github.com/enzoblain/Groth16-Soroban.git
+cd Groth16-Soroban
 npm install
 ```
 
@@ -95,7 +98,7 @@ cd contract && stellar contract build && cd ..
 verification: about 26M CPU instructions (see [Resource costs](#resource-costs)).
 
 `npm install` may print a warning about skipped install scripts (`fsevents`): ignore it.
-Everything on this page was run from a fresh clone of the branch on a machine with no
+Everything on this page was run from a fresh clone on a machine with no
 build output: `npm install`, `npm run setup`, `npm test`, `cargo test`,
 `stellar contract build`, `npm run prove` and `npm run build` all succeed as written.
 
@@ -177,7 +180,7 @@ Measured for one `verify` of the fixture proof (2 public inputs):
   and extends TTLs, so its fee is higher (not measured here).
 - The contract is about 8 KB of WASM, far below the 131,072-byte limit.
 - ZKross measures its own entrypoints the same way, in
-  [`docs/security/resource-costs.md`](../../docs/security/resource-costs.md): a real
+  [`docs/security/resource-costs.md`](https://github.com/enzoblain/ZKross/blob/main/docs/security/resource-costs.md): a real
   Groth16 check there costs 42M to 66M instructions with its larger circuits.
 
 Re-measure after any circuit or contract change; figures from a different circuit do not
@@ -275,5 +278,5 @@ key is fixed at deployment.
 
 ## License
 
-Apache-2.0, like ZKross. snarkjs is GPL-3.0; it is used as a library and not
+[Apache-2.0](LICENSE), like [ZKross](https://github.com/enzoblain/ZKross). snarkjs is GPL-3.0; it is used as a library and not
 redistributed here.

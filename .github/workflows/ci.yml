@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # No network access needed beyond installing dependencies.
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Vite 8 needs Node.js 20.19 or later.
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # contract/rust-toolchain.toml pins the toolchain; rustup installs it.
+      # The cache also keeps the circom binary installed below.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contract
+      - name: Install circom 2.2.3
+        run: command -v circom || cargo install --locked --git https://github.com/iden3/circom --tag v2.2.3 circom
+      # Keys are not committed: make fresh ones, then prove with them and
+      # check the encoder against the committed fixtures.
+      - run: npm run setup
+      - run: npm test
+      - run: npm run build
+      - name: Lint and test the contract
+        working-directory: contract
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+      # soroban-sdk refuses a plain cargo build of the WASM: it must go
+      # through the Stellar CLI.
+      - uses: stellar/stellar-cli@v28.1.0
+      - name: Build the contract WASM
+        working-directory: contract
+        run: stellar contract build --locked

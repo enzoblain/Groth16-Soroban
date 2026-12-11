@@ -1,4 +1,4 @@
-# Same toolchain as the ZKross contracts (VERSIONS.md).
+# Same toolchain as the ZKross contracts (VERSIONS.md in https://github.com/enzoblain/ZKross).
 [toolchain]
 channel = "1.97.1"
 components = ["rustfmt", "clippy"]
